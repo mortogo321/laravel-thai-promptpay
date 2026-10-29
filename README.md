@@ -5,7 +5,7 @@
 [![GitHub License](https://img.shields.io/github/license/mortogo321/laravel-thai-promptpay.svg?style=flat-square)](https://github.com/mortogo321/laravel-thai-promptpay/blob/main/LICENSE)
 [![PHP Version](https://img.shields.io/packagist/php-v/mortogo321/laravel-thai-promptpay.svg?style=flat-square)](https://packagist.org/packages/mortogo321/laravel-thai-promptpay)
 [![Laravel Version](https://img.shields.io/badge/Laravel-10.x%20|%2011.x%20|%2012.x%20|%2013.x-red?style=flat-square)](https://laravel.com)
-[![Tests](https://img.shields.io/badge/Tests-68%20passed-brightgreen?style=flat-square)](https://github.com/mortogo321/laravel-thai-promptpay)
+[![CI](https://github.com/mortogo321/laravel-thai-promptpay/actions/workflows/ci.yml/badge.svg)](https://github.com/mortogo321/laravel-thai-promptpay/actions/workflows/ci.yml)
 [![GitHub Stars](https://img.shields.io/github/stars/mortogo321/laravel-thai-promptpay?style=flat-square)](https://github.com/mortogo321/laravel-thai-promptpay/stargazers)
 
 A Laravel package for generating Thai PromptPay QR codes following the **BOT (Bank of Thailand) Thai QR Payment Standard**. Supports phone numbers, National ID, Tax ID, and e-Wallet with full validation.
