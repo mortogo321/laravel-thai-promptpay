@@ -320,6 +320,8 @@ composer lint:fix
 
 A pre-commit hook is included to automatically check code style before commits.
 
+The hook lives in `.githooks/` and is enabled automatically by `composer install` / `composer update` in a clone of this repository (Composer only runs the root package's scripts, so projects that require this package are unaffected). To enable it manually, run `git config core.hooksPath .githooks`.
+
 ## Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request.

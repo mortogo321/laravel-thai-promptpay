@@ -53,6 +53,8 @@
         "lint": "pint --test",
         "lint:fix": "pint",
         "test": "phpunit",
-        "test:coverage": "phpunit --coverage-html coverage"
+        "test:coverage": "phpunit --coverage-html coverage",
+        "post-install-cmd": "[ -d .git ] && git config core.hooksPath .githooks || true",
+        "post-update-cmd": "[ -d .git ] && git config core.hooksPath .githooks || true"
     }
 }
