@@ -2,6 +2,13 @@
 
 All notable changes to `laravel-thai-promptpay` will be documented in this file.
 
+## Unreleased
+
+### Changed
+- Added Laravel 13 support (`illuminate/support` `^13.0`).
+- Test suite now also runs against Orchestra Testbench 11 (`^10.0|^11.0`); verified on Laravel 13.39, PHPUnit 13.4, PHP 8.5 (68 tests, 151 assertions).
+- Code style: Pint 1.32 rules applied (import ordering, imported class names instead of FQCNs); no behaviour change.
+
 ## v2.1.0 - 2026-02-04
 
 ### Added

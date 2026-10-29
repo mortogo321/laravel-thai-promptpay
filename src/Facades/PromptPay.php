@@ -3,6 +3,7 @@
 namespace Mortogo321\LaravelThaiPromptPay\Facades;
 
 use Illuminate\Support\Facades\Facade;
+use Mortogo321\LaravelThaiPromptPay\PromptPayQR;
 
 /**
  * @method static string generatePayload(string $identifier, ?float $amount = null)
@@ -17,7 +18,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static bool validatePayload(string $payload)
  * @method static array getSupportedFormats()
  *
- * @see \Mortogo321\LaravelThaiPromptPay\PromptPayQR
+ * @see PromptPayQR
  */
 class PromptPay extends Facade
 {
