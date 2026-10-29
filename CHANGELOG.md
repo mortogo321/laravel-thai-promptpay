@@ -2,7 +2,7 @@
 
 All notable changes to `laravel-thai-promptpay` will be documented in this file.
 
-## Unreleased
+## v2.2.0 - 2026-10-29
 
 ### Changed
 - Added Laravel 13 support (`illuminate/support` `^13.0`).
