@@ -33,7 +33,9 @@ class PromptPayServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        $this->loadRoutesFrom(__DIR__ . '/../routes/api.php');
+        if ($this->app['config']->get('promptpay.routes_enabled', true)) {
+            $this->loadRoutesFrom(__DIR__ . '/../routes/api.php');
+        }
 
         if ($this->app->runningInConsole()) {
             $this->publishes([
