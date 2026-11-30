@@ -2,7 +2,7 @@
 
 All notable changes to `laravel-thai-promptpay` will be documented in this file.
 
-## Unreleased
+## v2.2.1 - 2026-11-30
 
 ### Fixed
 - `validateAmount()` rejected valid two-decimal amounts such as `19.99`, `1.10` and `2.30` with "Amount must have at most 2 decimal places", which also broke `generatePayload()`, the QR methods and all three API endpoints for those amounts. The check tested `fmod($amount * 100, 1)` exactly, and `19.99 * 100` is `1998.9999999999998` in binary floating point. Amounts are now compared with the nearest whole satang within a tolerance; a fraction of a satang is still rejected.
