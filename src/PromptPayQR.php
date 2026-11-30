@@ -166,22 +166,7 @@ class PromptPayQR
     {
         $cleaned = preg_replace('/[^0-9]/', '', $identifier);
 
-        // Thai mobile: 10 digits starting with 06, 08, or 09
-        if (strlen($cleaned) === 10 && preg_match('/^0[689]/', $cleaned)) {
-            return true;
-        }
-
-        // International format: 66XXXXXXXXX (11 digits)
-        if (strlen($cleaned) === 11 && str_starts_with($cleaned, '66')) {
-            return true;
-        }
-
-        // PromptPay format: 0066XXXXXXXXX (13 digits)
-        if (strlen($cleaned) === 13 && str_starts_with($cleaned, '0066')) {
-            return true;
-        }
-
-        return false;
+        return $this->normalizeMobile($cleaned) !== null;
     }
 
     /**
@@ -328,24 +313,10 @@ class PromptPayQR
             return ['type' => self::TYPE_TAX_ID, 'value' => $cleaned];
         }
 
-        // Phone already in PromptPay format (0066XXXXXXXXX)
-        if ($length === 13 && str_starts_with($cleaned, '0066')) {
-            return ['type' => self::TYPE_MOBILE, 'value' => $cleaned];
-        }
+        $mobile = $this->normalizeMobile($cleaned);
 
-        // Thai phone number (10 digits starting with 0): 08XXXXXXXX -> 0066XXXXXXXX
-        if ($length === 10 && $cleaned[0] === '0') {
-            return ['type' => self::TYPE_MOBILE, 'value' => '0066' . substr($cleaned, 1)];
-        }
-
-        // Phone number without leading 0 (9 digits): 8XXXXXXXX -> 00668XXXXXXXX
-        if ($length === 9) {
-            return ['type' => self::TYPE_MOBILE, 'value' => '0066' . $cleaned];
-        }
-
-        // International format 66XXXXXXXXX (11 digits)
-        if ($length === 11 && str_starts_with($cleaned, '66')) {
-            return ['type' => self::TYPE_MOBILE, 'value' => '00' . $cleaned];
+        if ($mobile !== null) {
+            return ['type' => self::TYPE_MOBILE, 'value' => $mobile];
         }
 
         throw new InvalidArgumentException(
@@ -355,6 +326,20 @@ class PromptPayQR
             'e-Wallet (15 digits). ' .
             'Note: Bank account numbers are NOT supported (BOT spec: reserved).'
         );
+    }
+
+    /**
+     * Normalize a Thai mobile number to the PromptPay proxy format (0066 + 9 digits).
+     * Accepts 0812345678, 812345678, 66812345678 and 0066812345678; the subscriber
+     * number must start with 6, 8 or 9.
+     */
+    private function normalizeMobile(string $digits): ?string
+    {
+        if (preg_match('/^(?:0066|66|0)?([689]\d{8})$/', $digits, $matches) === 1) {
+            return '0066' . $matches[1];
+        }
+
+        return null;
     }
 
     /**
