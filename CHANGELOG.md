@@ -2,6 +2,22 @@
 
 All notable changes to `laravel-thai-promptpay` will be documented in this file.
 
+## v2.3.0 - 2026-11-30
+
+### Fixed
+- 10-digit identifiers without a leading 0 (e.g. `1234567890`) were accepted and encoded as a 12-character proxy (`001234567890`); they are now rejected.
+- Mobile numbers must have a subscriber number starting with 6, 8 or 9 in every accepted format (`0812345678`, `812345678`, `66812345678`, `0066812345678`). Numbers such as `0212345678`, `0000000000`, `123456789` and `66012345678` were accepted and are now rejected. `isMobileNumber()` uses the same rule, so it now also returns `true` for the 9-digit form and `false` for `66...`/`0066...` numbers with another prefix.
+- Amount `0` produced an open-amount QR. `validateAmount(0)` now fails with "Amount must be greater than zero; omit it for an open-amount QR", and `generatePayload()`, the QR methods and the API endpoints reject it. Pass `null` or omit the amount for an open-amount QR.
+- The published config keys `qr_size` and `default_identifier` (`PROMPTPAY_QR_SIZE`, `PROMPTPAY_DEFAULT_IDENTIFIER`) were never read. `qr_size` is now the default size, and `default_identifier` is used when no identifier is given, in the class/facade methods and in the three API endpoints.
+
+### Added
+- `routes_enabled` config key (`PROMPTPAY_ROUTES_ENABLED`, default `true`) to turn off the package's three `/promptpay` routes.
+- `PromptPayQR` is bound in the container and `promptpay` is an alias of it, so dependency injection receives the configured instance.
+
+### Changed
+- `generatePayload()`, `generateQRCode()` and `generateQRCodeBinary()` accept `null` for the identifier, and the QR methods for the size. A subclass that overrides them must widen its parameter types.
+- Dropped the untested Laravel 10 and PHP 8.2 support claims: `php` is now `^8.3` and `illuminate/support` is `^11.0|^12.0|^13.0`, matching the CI matrix.
+
 ## v2.2.1 - 2026-11-30
 
 ### Fixed
