@@ -34,7 +34,7 @@ A Laravel package for generating Thai PromptPay QR codes following the **BOT (Ba
 - Built-in AJAX/API endpoints with rate limiting
 - Works with Axios, Fetch, Vue.js, React, and any frontend framework
 - Laravel auto-discovery support
-- **Full test suite** (68 tests, 151 assertions)
+- **Full test suite** (111 tests, 320 assertions)
 
 ## Requirements
 
@@ -54,6 +54,12 @@ The package will automatically register its service provider.
 ```bash
 php artisan vendor:publish --tag=promptpay-config
 ```
+
+The published `config/promptpay.php` has three keys:
+
+- `qr_size` (`PROMPTPAY_QR_SIZE`, default `300`) - QR code size in pixels, used when none is passed.
+- `default_identifier` (`PROMPTPAY_DEFAULT_IDENTIFIER`, default none) - used when no identifier is given, both in the facade/class methods and in the three API endpoints.
+- `routes_enabled` (`PROMPTPAY_ROUTES_ENABLED`, default `true`) - set to `false` to turn off the package routes.
 
 ## Basic Usage
 
@@ -120,6 +126,8 @@ $qr->validateAmount(100.50);       // ['valid' => true, 'error' => null]
 $qr->validateAmount(-50);          // ['valid' => false, 'error' => 'Amount cannot be negative']
 $qr->validateAmount(9999999999);   // ['valid' => false, 'error' => 'Amount exceeds maximum...']
 $qr->validateAmount(100.123);      // ['valid' => false, 'error' => 'Amount must have at most 2 decimal places']
+$qr->validateAmount(0);            // ['valid' => false, 'error' => 'Amount must be greater than zero; omit it for an open-amount QR']
+$qr->validateAmount(null);         // ['valid' => true, 'error' => null] (null means an open-amount QR)
 ```
 
 ### Validate Payload Integrity
@@ -176,9 +184,9 @@ All endpoints are rate-limited to **60 requests per minute**.
 
 ```javascript
 axios.post('/promptpay/generate', {
-    identifier: '0812345678',  // Phone, National ID, or e-Wallet
-    amount: 100.50,            // Optional (max 999,999,999.99, max 2 decimals)
-    size: 300                  // Optional (100-1000, default: 300)
+    identifier: '0812345678',  // Required unless default_identifier is configured (Phone, National ID, or e-Wallet)
+    amount: 100.50,            // Optional, must be greater than 0 (max 999,999,999.99, max 2 decimals)
+    size: 300                  // Optional (100-1000, default: the qr_size config, 300)
 })
 .then(response => {
     // response.data: { success, qr_code, identifier, type, amount }
@@ -236,6 +244,8 @@ axios.post('/promptpay/download', {
 - `66812345678` - International format
 - `0066812345678` - PromptPay format
 
+In every format the number after the country/trunk prefix must start with 6, 8 or 9. Other numbers, such as landlines like `0212345678`, are rejected.
+
 ### National ID / Tax ID
 - `1234567890123` - 13-digit number
 - Includes checksum validation for National ID
@@ -258,7 +268,7 @@ Verify CRC16-CCITT checksum of a complete payload.
 Get identifier type ('mobile', 'tax_id', 'ewallet', or null).
 
 ### `isMobileNumber(string $identifier): bool`
-Check if valid Thai mobile number (06/08/09).
+Check if valid Thai mobile number; accepts the same four formats as `validate()`.
 
 ### `isNationalId(string $identifier): bool`
 Check if valid National ID with checksum validation.
@@ -266,13 +276,13 @@ Check if valid National ID with checksum validation.
 ### `isTaxId(string $identifier): bool`
 Check if valid Tax ID (13 digits).
 
-### `generatePayload(string $identifier, ?float $amount = null): string`
+### `generatePayload(?string $identifier = null, ?float $amount = null): string`
 Generate PromptPay EMV QR code payload string.
 
-### `generateQRCode(string $identifier, ?float $amount = null, int $size = 300): string`
+### `generateQRCode(?string $identifier = null, ?float $amount = null, ?int $size = null): string`
 Generate QR code image as data URI.
 
-### `generateQRCodeBinary(string $identifier, ?float $amount = null, int $size = 300): string`
+### `generateQRCodeBinary(?string $identifier = null, ?float $amount = null, ?int $size = null): string`
 Generate QR code as binary PNG data.
 
 ### `getSupportedFormats(): array`
@@ -304,7 +314,7 @@ composer test:coverage
 ./vendor/bin/phpunit --testsuite=Feature
 ```
 
-**Test Coverage:** 68 tests, 151 assertions
+**Test Coverage:** 111 tests, 320 assertions
 
 ## Code Quality
 
