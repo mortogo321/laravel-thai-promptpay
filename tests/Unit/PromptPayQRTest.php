@@ -154,6 +154,23 @@ class PromptPayQRTest extends TestCase
         $this->assertFalse($result['valid']);
     }
 
+    public function test_rejects_ten_digits_without_leading_zero(): void
+    {
+        foreach (['1234567890', '9999999999'] as $input) {
+            $result = $this->promptPay->validate($input);
+            $this->assertFalse($result['valid']);
+            $this->assertNull($result['type']);
+            $this->assertNull($result['formatted']);
+            $this->assertStringContainsString('Invalid PromptPay ID format', $result['error']);
+        }
+    }
+
+    public function test_generate_payload_throws_for_ten_digits_without_leading_zero(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->promptPay->generatePayload('1234567890');
+    }
+
     public function test_rejects_invalid_mobile_prefix(): void
     {
         // 01 prefix is not a valid mobile prefix

@@ -343,11 +343,6 @@ class PromptPayQR
             return ['type' => self::TYPE_MOBILE, 'value' => '0066' . $cleaned];
         }
 
-        // 10 digits not starting with 0 - non-standard format, prepend 00 and let bank handle it
-        if ($length === 10) {
-            return ['type' => self::TYPE_MOBILE, 'value' => '00' . $cleaned];
-        }
-
         // International format 66XXXXXXXXX (11 digits)
         if ($length === 11 && str_starts_with($cleaned, '66')) {
             return ['type' => self::TYPE_MOBILE, 'value' => '00' . $cleaned];
