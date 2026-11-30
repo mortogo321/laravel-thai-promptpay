@@ -4,6 +4,7 @@ namespace Mortogo321\LaravelThaiPromptPay\Tests\Unit;
 
 use InvalidArgumentException;
 use Mortogo321\LaravelThaiPromptPay\PromptPayQR;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class PromptPayQRTest extends TestCase
@@ -175,9 +176,66 @@ class PromptPayQRTest extends TestCase
     {
         // 01 prefix is not a valid mobile prefix
         $result = $this->promptPay->validate('0112345678');
-        // This actually passes because parseIdentifier accepts any 10-digit number
-        // The validation is lenient - it will be handled as a mobile number
+        $this->assertFalse($result['valid']);
+        $this->assertNull($result['type']);
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function acceptedMobileProvider(): array
+    {
+        return [
+            '0812345678' => ['0812345678', '0066812345678'],
+            '812345678' => ['812345678', '0066812345678'],
+            '66812345678' => ['66812345678', '0066812345678'],
+            '0066812345678' => ['0066812345678', '0066812345678'],
+            'plus format' => ['+66 81 234 5678', '0066812345678'],
+            'dashes' => ['081-234-5678', '0066812345678'],
+            '06 prefix' => ['0612345678', '0066612345678'],
+            '09 prefix' => ['0912345678', '0066912345678'],
+            '6 prefix without zero' => ['668123456', '0066668123456'],
+        ];
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function rejectedMobileProvider(): array
+    {
+        return [
+            'landline 02' => ['0212345678'],
+            '01 prefix' => ['0112345678'],
+            'all zeros' => ['0000000000'],
+            '9 digits starting 1' => ['123456789'],
+            '66 then 0' => ['66012345678'],
+            '0066 then 0' => ['0066012345678'],
+            '10 digits starting 66' => ['6681234567'],
+            '12 digits 660' => ['660812345678'],
+        ];
+    }
+
+    #[DataProvider('acceptedMobileProvider')]
+    public function test_accepts_mobile_formats_with_6_8_9_prefix(string $input, string $expected): void
+    {
+        $result = $this->promptPay->validate($input);
         $this->assertTrue($result['valid']);
+        $this->assertEquals('mobile', $result['type']);
+        $this->assertEquals($expected, $result['formatted']);
+        $this->assertTrue($this->promptPay->isMobileNumber($input));
+        $this->assertStringContainsString($expected, $this->promptPay->generatePayload($input));
+    }
+
+    #[DataProvider('rejectedMobileProvider')]
+    public function test_rejects_numbers_without_6_8_9_mobile_prefix(string $input): void
+    {
+        $result = $this->promptPay->validate($input);
+        $this->assertFalse($result['valid']);
+        $this->assertFalse($this->promptPay->isMobileNumber($input));
+        $this->assertSame($result['type'] === 'mobile', $this->promptPay->isMobileNumber($input));
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->promptPay->generatePayload($input);
     }
 
     // ===========================================
