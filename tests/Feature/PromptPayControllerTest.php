@@ -99,6 +99,22 @@ class PromptPayControllerTest extends TestCase
             ->assertJsonValidationErrors(['amount']);
     }
 
+    public function test_zero_amount_is_rejected_by_every_endpoint(): void
+    {
+        foreach (['/promptpay/payload', '/promptpay/generate', '/promptpay/download'] as $uri) {
+            $response = $this->postJson($uri, [
+                'identifier' => '0812345678',
+                'amount' => 0,
+            ]);
+
+            $response->assertStatus(422)
+                ->assertJson([
+                    'success' => false,
+                    'message' => 'Amount must be greater than zero; omit it for an open-amount QR',
+                ]);
+        }
+    }
+
     public function test_generate_endpoint_validates_size_range(): void
     {
         $response = $this->postJson('/promptpay/generate', [

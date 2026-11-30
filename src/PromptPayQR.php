@@ -128,6 +128,10 @@ class PromptPayQR
             return ['valid' => false, 'error' => 'Amount cannot be negative'];
         }
 
+        if ($amount == 0) {
+            return ['valid' => false, 'error' => 'Amount must be greater than zero; omit it for an open-amount QR'];
+        }
+
         if ($amount > 999999999.99) {
             return ['valid' => false, 'error' => 'Amount exceeds maximum (999,999,999.99)'];
         }
@@ -228,11 +232,11 @@ class PromptPayQR
 
         $payload = '';
         $payload .= $this->buildTag(self::PAYLOAD_FORMAT_INDICATOR, '01');
-        $payload .= $this->buildTag(self::POI_METHOD, $amount !== null && $amount > 0 ? '12' : '11');
+        $payload .= $this->buildTag(self::POI_METHOD, $amount !== null ? '12' : '11');
         $payload .= $this->buildMerchantInformation($parsed['value'], $parsed['type']);
         $payload .= $this->buildTag(self::TRANSACTION_CURRENCY, self::CURRENCY_THB);
 
-        if ($amount !== null && $amount > 0) {
+        if ($amount !== null) {
             $payload .= $this->buildTag(self::TRANSACTION_AMOUNT, number_format($amount, 2, '.', ''));
         }
 
