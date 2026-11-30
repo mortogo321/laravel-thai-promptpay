@@ -290,4 +290,12 @@ class PromptPayControllerTest extends TestCase
                 'type' => 'mobile',
             ]);
     }
+
+    public function test_generate_endpoint_requires_identifier_without_configured_default(): void
+    {
+        $this->postJson('/promptpay/generate', [])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['identifier'])
+            ->assertJsonPath('errors.identifier.0', 'A PromptPay identifier is required.');
+    }
 }
