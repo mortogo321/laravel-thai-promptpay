@@ -24,4 +24,16 @@ return [
     |
     */
     'default_identifier' => env('PROMPTPAY_DEFAULT_IDENTIFIER', null),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Package Routes
+    |--------------------------------------------------------------------------
+    |
+    | The package registers three public POST routes under /promptpay
+    | (generate, payload and download). Set this to false to turn them
+    | off if you only use the facade or the PromptPayQR class.
+    |
+    */
+    'routes_enabled' => env('PROMPTPAY_ROUTES_ENABLED', true),
 ];
