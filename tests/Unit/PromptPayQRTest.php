@@ -219,6 +219,55 @@ class PromptPayQRTest extends TestCase
         $this->assertTrue($result['valid']);
     }
 
+    public function test_validates_two_decimal_amounts_that_are_inexact_in_binary(): void
+    {
+        // Each of these times 100 is not a whole number in floating point,
+        // e.g. 19.99 * 100 === 1998.9999999999998
+        foreach ([0.07, 0.29, 0.57, 1.10, 1.15, 2.30, 4.35, 19.99] as $amount) {
+            $result = $this->promptPay->validateAmount($amount);
+            $this->assertTrue($result['valid'], "Amount {$amount} should be valid");
+            $this->assertNull($result['error']);
+        }
+    }
+
+    public function test_validates_every_two_decimal_amount_up_to_one_hundred(): void
+    {
+        $rejected = [];
+
+        for ($satang = 1; $satang <= 10000; $satang++) {
+            $amount = $satang / 100;
+
+            if (! $this->promptPay->validateAmount($amount)['valid']) {
+                $rejected[] = $amount;
+            }
+        }
+
+        $this->assertSame([], $rejected);
+    }
+
+    public function test_validates_amounts_computed_in_floating_point(): void
+    {
+        // 0.1 + 0.2 === 0.30000000000000004, 1.1 * 3 === 3.3000000000000003
+        foreach ([0.1 + 0.2, 1.1 * 3, 0.7 * 3] as $amount) {
+            $this->assertTrue($this->promptPay->validateAmount($amount)['valid'], "Amount {$amount} should be valid");
+        }
+    }
+
+    public function test_rejects_amounts_with_a_fraction_of_a_satang(): void
+    {
+        foreach ([0.001, 0.005, 0.015, 19.999, 123456789.123, 0.000001] as $amount) {
+            $result = $this->promptPay->validateAmount($amount);
+            $this->assertFalse($result['valid'], "Amount {$amount} should be invalid");
+            $this->assertStringContainsString('decimal', $result['error']);
+        }
+    }
+
+    public function test_rejects_nan_amount(): void
+    {
+        $result = $this->promptPay->validateAmount(NAN);
+        $this->assertFalse($result['valid']);
+    }
+
     // ===========================================
     // Payload Generation Tests
     // ===========================================
@@ -290,6 +339,24 @@ class PromptPayQRTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         $this->promptPay->generatePayload('0812345678', 100.123);
+    }
+
+    public function test_generates_known_payload_vectors(): void
+    {
+        // Expected strings are assembled by hand from the EMVCo tag layout and their
+        // CRCs come from an independent CRC-16/CCITT-FALSE implementation, so they pin
+        // the POI method (11 static / 12 with amount), the sub-tag per identifier type
+        // (01 mobile, 02 tax ID, 03 e-wallet), the amount format and the checksum.
+        $vectors = [
+            ['0812345678', null, '00020101021129370016A0000006770101110113006681234567853037645802TH6304823E'],
+            ['0812345678', 19.99, '00020101021229370016A000000677010111011300668123456785303764540519.995802TH63043835'],
+            ['1234567890123', null, '00020101021129370016A0000006770101110213123456789012353037645802TH630433FC'],
+            ['123456789012345', 100.50, '00020101021229390016A000000677010111031512345678901234553037645406100.505802TH63042E89'],
+        ];
+
+        foreach ($vectors as [$identifier, $amount, $expected]) {
+            $this->assertSame($expected, $this->promptPay->generatePayload($identifier, $amount));
+        }
     }
 
     // ===========================================

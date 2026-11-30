@@ -169,6 +169,23 @@ class PromptPayControllerTest extends TestCase
         $this->assertStringContainsString('50.00', $response->json('payload'));
     }
 
+    public function test_payload_endpoint_accepts_amount_that_is_inexact_in_binary(): void
+    {
+        $response = $this->postJson('/promptpay/payload', [
+            'identifier' => '0812345678',
+            'amount' => 19.99,
+        ]);
+
+        $response->assertStatus(200)
+            ->assertJson([
+                'success' => true,
+                'amount' => 19.99,
+            ]);
+
+        // Tag 54, length 05, value 19.99
+        $this->assertStringContainsString('540519.99', $response->json('payload'));
+    }
+
     public function test_payload_endpoint_validates_required_identifier(): void
     {
         $response = $this->postJson('/promptpay/payload', []);
