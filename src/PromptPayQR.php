@@ -45,6 +45,11 @@ class PromptPayQR
 
     private const TYPE_EWALLET = 'ewallet';
 
+    public function __construct(
+        private readonly int $defaultSize = 300,
+        private readonly ?string $defaultIdentifier = null,
+    ) {}
+
     /**
      * Get supported identifier formats
      *
@@ -214,18 +219,24 @@ class PromptPayQR
     /**
      * Generate PromptPay QR code payload string
      *
-     * @param  string  $identifier  Phone number (0812345678), National ID (1234567890123), or e-Wallet ID
+     * @param  string|null  $identifier  Phone number (0812345678), National ID (1234567890123), or e-Wallet ID; falls back to the configured default identifier
      * @param  float|null  $amount  Payment amount (optional)
      * @return string PromptPay payload string
      *
      * @throws InvalidArgumentException
      */
-    public function generatePayload(string $identifier, ?float $amount = null): string
+    public function generatePayload(?string $identifier = null, ?float $amount = null): string
     {
         // Validate amount
         $amountValidation = $this->validateAmount($amount);
         if (! $amountValidation['valid']) {
             throw new InvalidArgumentException($amountValidation['error']);
+        }
+
+        $identifier ??= $this->defaultIdentifier;
+
+        if ($identifier === null) {
+            throw new InvalidArgumentException('A PromptPay identifier is required.');
         }
 
         $parsed = $this->parseIdentifier($identifier);
@@ -250,8 +261,10 @@ class PromptPayQR
 
     /**
      * Generate QR code image as data URI
+     *
+     * The identifier defaults to the configured default identifier, the size to the configured default size.
      */
-    public function generateQRCode(string $identifier, ?float $amount = null, int $size = 300): string
+    public function generateQRCode(?string $identifier = null, ?float $amount = null, ?int $size = null): string
     {
         $payload = $this->generatePayload($identifier, $amount);
 
@@ -260,7 +273,7 @@ class PromptPayQR
             data: $payload,
             encoding: new Encoding('UTF-8'),
             errorCorrectionLevel: ErrorCorrectionLevel::Low,
-            size: $size,
+            size: $size ?? $this->defaultSize,
             margin: 10,
             roundBlockSizeMode: RoundBlockSizeMode::Margin,
         );
@@ -270,8 +283,10 @@ class PromptPayQR
 
     /**
      * Generate QR code image as PNG binary
+     *
+     * The identifier defaults to the configured default identifier, the size to the configured default size.
      */
-    public function generateQRCodeBinary(string $identifier, ?float $amount = null, int $size = 300): string
+    public function generateQRCodeBinary(?string $identifier = null, ?float $amount = null, ?int $size = null): string
     {
         $payload = $this->generatePayload($identifier, $amount);
 
@@ -280,7 +295,7 @@ class PromptPayQR
             data: $payload,
             encoding: new Encoding('UTF-8'),
             errorCorrectionLevel: ErrorCorrectionLevel::Low,
-            size: $size,
+            size: $size ?? $this->defaultSize,
             margin: 10,
             roundBlockSizeMode: RoundBlockSizeMode::Margin,
         );

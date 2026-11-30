@@ -23,7 +23,7 @@ class PayloadPromptPayRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'identifier' => 'required|string|max:20',
+            'identifier' => (filled(config('promptpay.default_identifier')) ? 'nullable' : 'required') . '|string|max:20',
             'amount' => 'nullable|numeric|min:0|max:999999999.99',
         ];
     }

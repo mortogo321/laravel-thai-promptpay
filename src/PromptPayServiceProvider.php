@@ -16,9 +16,16 @@ class PromptPayServiceProvider extends ServiceProvider
             'promptpay'
         );
 
-        $this->app->singleton('promptpay', function ($app) {
-            return new PromptPayQR;
+        $this->app->singleton(PromptPayQR::class, function ($app) {
+            $defaultIdentifier = $app['config']->get('promptpay.default_identifier');
+
+            return new PromptPayQR(
+                ((int) $app['config']->get('promptpay.qr_size')) ?: 300,
+                filled($defaultIdentifier) ? (string) $defaultIdentifier : null,
+            );
         });
+
+        $this->app->alias(PromptPayQR::class, 'promptpay');
     }
 
     /**

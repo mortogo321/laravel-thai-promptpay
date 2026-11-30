@@ -571,4 +571,57 @@ class PromptPayQRTest extends TestCase
         $this->assertFalse($formats['bank_account']['supported']);
         $this->assertNull($formats['bank_account']['sub_tag']);
     }
+
+    // ===========================================
+    // Constructor Defaults
+    // ===========================================
+
+    public function test_generate_payload_requires_identifier_without_default(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('A PromptPay identifier is required.');
+
+        (new PromptPayQR)->generatePayload();
+    }
+
+    public function test_default_identifier_is_used_when_none_given(): void
+    {
+        $promptPay = new PromptPayQR(defaultIdentifier: '0812345678');
+
+        $this->assertSame($promptPay->generatePayload('0812345678'), $promptPay->generatePayload());
+        $this->assertSame(
+            $promptPay->generatePayload('0812345678', 50.0),
+            $promptPay->generatePayload(null, 50.0)
+        );
+    }
+
+    public function test_explicit_identifier_wins_over_default(): void
+    {
+        $promptPay = new PromptPayQR(defaultIdentifier: '0812345678');
+
+        $this->assertSame(
+            (new PromptPayQR)->generatePayload('0912345678'),
+            $promptPay->generatePayload('0912345678')
+        );
+    }
+
+    public function test_default_size_is_used_when_none_given(): void
+    {
+        $promptPay = new PromptPayQR(defaultSize: 200);
+
+        $binary = $promptPay->generateQRCodeBinary('0812345678');
+
+        $this->assertSame((new PromptPayQR)->generateQRCodeBinary('0812345678', null, 200), $binary);
+        $this->assertNotSame((new PromptPayQR)->generateQRCodeBinary('0812345678'), $binary);
+    }
+
+    public function test_explicit_size_wins_over_default(): void
+    {
+        $promptPay = new PromptPayQR(defaultSize: 200);
+
+        $this->assertSame(
+            (new PromptPayQR)->generateQRCodeBinary('0812345678'),
+            $promptPay->generateQRCodeBinary('0812345678', null, 300)
+        );
+    }
 }

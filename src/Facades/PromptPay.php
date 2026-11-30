@@ -6,9 +6,9 @@ use Illuminate\Support\Facades\Facade;
 use Mortogo321\LaravelThaiPromptPay\PromptPayQR;
 
 /**
- * @method static string generatePayload(string $identifier, ?float $amount = null)
- * @method static string generateQRCode(string $identifier, ?float $amount = null, int $size = 300)
- * @method static string generateQRCodeBinary(string $identifier, ?float $amount = null, int $size = 300)
+ * @method static string generatePayload(?string $identifier = null, ?float $amount = null)
+ * @method static string generateQRCode(?string $identifier = null, ?float $amount = null, ?int $size = null)
+ * @method static string generateQRCodeBinary(?string $identifier = null, ?float $amount = null, ?int $size = null)
  * @method static array validate(string $identifier)
  * @method static array validateAmount(?float $amount)
  * @method static string|null getIdentifierType(string $identifier)
