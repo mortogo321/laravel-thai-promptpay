@@ -249,10 +249,26 @@ class PromptPayQRTest extends TestCase
         $this->assertNull($result['error']);
     }
 
-    public function test_validates_zero_amount(): void
+    public function test_rejects_zero_amount(): void
     {
-        $result = $this->promptPay->validateAmount(0);
-        $this->assertTrue($result['valid']);
+        foreach ([0, 0.0, -0.0] as $amount) {
+            $result = $this->promptPay->validateAmount($amount);
+            $this->assertFalse($result['valid']);
+            $this->assertSame('Amount must be greater than zero; omit it for an open-amount QR', $result['error']);
+        }
+    }
+
+    public function test_throws_exception_for_zero_amount(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->promptPay->generatePayload('0812345678', 0);
+    }
+
+    public function test_null_amount_still_generates_open_amount_payload(): void
+    {
+        $payload = $this->promptPay->generatePayload('0812345678');
+        $this->assertStringContainsString('010211', $payload);
+        $this->assertStringContainsString('53037645802TH', $payload); // no tag 54 between currency and country
     }
 
     public function test_validates_positive_amount(): void
