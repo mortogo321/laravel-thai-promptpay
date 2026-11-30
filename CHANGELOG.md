@@ -2,7 +2,9 @@
 
 All notable changes to `laravel-thai-promptpay` will be documented in this file.
 
-## v2.3.0 - 2026-11-30
+## v3.0.0 - 2026-11-30
+
+This is a major version: input that 2.x accepted is now rejected, the `qr_size` and `default_identifier` config keys now take effect, and three method signatures changed. Projects on PHP 8.2 or Laravel 10 stay on v2.2.1.
 
 ### Fixed
 - 10-digit identifiers without a leading 0 (e.g. `1234567890`) were accepted and encoded as a 12-character proxy (`001234567890`); they are now rejected.
