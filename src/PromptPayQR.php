@@ -132,8 +132,15 @@ class PromptPayQR
             return ['valid' => false, 'error' => 'Amount exceeds maximum (999,999,999.99)'];
         }
 
-        // Check for valid decimal places (max 2 for Thai Baht)
-        if (fmod($amount * 100, 1) != 0) {
+        // Check for valid decimal places (max 2 for Thai Baht). Binary floats cannot
+        // hold most decimal fractions exactly (19.99 * 100 === 1998.9999999999998),
+        // so compare with the nearest whole satang within a tolerance instead of
+        // testing the remainder exactly. NAN and a positive amount below one satang
+        // stay invalid.
+        $satang = $amount * 100;
+        $nearestSatang = round($satang);
+
+        if (is_nan($amount) || abs($satang - $nearestSatang) > 1e-4 || ($amount > 0 && $nearestSatang < 1)) {
             return ['valid' => false, 'error' => 'Amount must have at most 2 decimal places'];
         }
 
